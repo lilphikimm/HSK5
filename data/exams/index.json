@@ -1,0 +1,250 @@
+{
+  "generated": "2026-12-20T05:52:18.824Z",
+  "exams": [
+    {
+      "id": "50000",
+      "title": "Đề HSK 5 - H50000",
+      "audio": "audio/50000.mp3",
+      "audioSizeMB": 19.5,
+      "exam": "data/exams/50000/exam.pdf",
+      "answer": null,
+      "answerIsCombined": false,
+      "transcript": null
+    },
+    {
+      "id": "51001",
+      "title": "Đề HSK 5 - H51001",
+      "audio": "audio/51001.mp3",
+      "audioSizeMB": 69.2,
+      "exam": "data/exams/51001/exam.pdf",
+      "answer": null,
+      "answerIsCombined": false,
+      "transcript": null
+    },
+    {
+      "id": "51002",
+      "title": "Đề HSK 5 - H51002",
+      "audio": "audio/51002.mp3",
+      "audioSizeMB": 70.8,
+      "exam": "data/exams/51002/exam.pdf",
+      "answer": null,
+      "answerIsCombined": false,
+      "transcript": null
+    },
+    {
+      "id": "51003",
+      "title": "Đề HSK 5 - H51003",
+      "audio": "audio/51003.mp3",
+      "audioSizeMB": 71.2,
+      "exam": "data/exams/51003/exam.pdf",
+      "answer": null,
+      "answerIsCombined": false,
+      "transcript": null
+    },
+    {
+      "id": "51004",
+      "title": "Đề HSK 5 - H51004",
+      "audio": "audio/51004.mp3",
+      "audioSizeMB": 70.5,
+      "exam": "data/exams/51004/exam.pdf",
+      "answer": "data/exams/51004/answer.pdf",
+      "answerIsCombined": false,
+      "transcript": "data/exams/51004/transcript.pdf",
+      "answerKey": "data/exams/answers/51004.json"
+    },
+    {
+      "id": "51005",
+      "title": "Đề HSK 5 - H51005",
+      "audio": "audio/51005.mp3",
+      "audioSizeMB": 70.7,
+      "exam": "data/exams/51005/exam.pdf",
+      "answer": "data/exams/51005/answer.pdf",
+      "answerIsCombined": false,
+      "transcript": "data/exams/51005/transcript.pdf",
+      "answerKey": "data/exams/answers/51005.json"
+    },
+    {
+      "id": "51006",
+      "title": "Đề HSK 5 - H51006",
+      "audio": "audio/51006.mp3",
+      "audioSizeMB": 28.5,
+      "exam": "data/exams/51006/exam.pdf",
+      "answer": "data/exams/51006/answer.pdf",
+      "answerIsCombined": false,
+      "transcript": null
+    },
+    {
+      "id": "51007",
+      "title": "Đề HSK 5 - H51007",
+      "audio": "audio/51007.mp3",
+      "audioSizeMB": 28.2,
+      "exam": "data/exams/51007/exam.pdf",
+      "answer": "data/exams/51007/answer.pdf",
+      "answerIsCombined": false,
+      "transcript": "data/exams/51007/transcript.pdf",
+      "answerKey": "data/exams/answers/51007.json"
+    },
+    {
+      "id": "51008",
+      "title": "Đề HSK 5 - H51008",
+      "audio": "audio/51008.mp3",
+      "audioSizeMB": 23,
+      "exam": "data/exams/51008/exam.pdf",
+      "answer": "data/exams/51008/answer.pdf",
+      "answerIsCombined": false,
+      "transcript": "data/exams/51008/transcript.pdf",
+      "answerKey": "data/exams/answers/51008.json"
+    },
+    {
+      "id": "51009",
+      "title": "Đề HSK 5 - H51009",
+      "audio": "audio/51009.mp3",
+      "audioSizeMB": 23,
+      "exam": "data/exams/51009/exam.pdf",
+      "answer": "data/exams/51009/answer.pdf",
+      "answerIsCombined": false,
+      "transcript": "data/exams/51009/transcript.pdf",
+      "answerKey": "data/exams/answers/51009.json"
+    },
+    {
+      "id": "51110",
+      "title": "Đề HSK 5 - H51110",
+      "audio": "audio/51110.mp3",
+      "audioSizeMB": 21.8,
+      "exam": "data/exams/51110/exam.pdf",
+      "answer": "data/exams/51110/answer.pdf",
+      "answerIsCombined": false,
+      "transcript": "data/exams/51110/transcript.pdf",
+      "answerKey": "data/exams/answers/51110.json"
+    },
+    {
+      "id": "51111",
+      "title": "Đề HSK 5 - H51111",
+      "audio": "audio/51111.mp3",
+      "audioSizeMB": 23,
+      "exam": "data/exams/51111/exam.pdf",
+      "answer": "data/exams/51111/answer.pdf",
+      "answerIsCombined": false,
+      "transcript": "data/exams/51111/transcript.pdf",
+      "answerKey": "data/exams/answers/51111.json"
+    },
+    {
+      "id": "51218",
+      "title": "Đề HSK 5 - H51218",
+      "audio": "audio/51218.mp3",
+      "audioSizeMB": 21.7,
+      "exam": "data/exams/51218/exam.pdf",
+      "answer": "data/exams/51218/answer.pdf",
+      "answerIsCombined": false,
+      "transcript": "data/exams/51218/transcript.pdf",
+      "answerKey": "data/exams/answers/51218.json"
+    },
+    {
+      "id": "51219",
+      "title": "Đề HSK 5 - H51219",
+      "audio": "audio/51219.mp3",
+      "audioSizeMB": 21.3,
+      "exam": "data/exams/51219/exam.pdf",
+      "answer": "data/exams/51219/answer.pdf",
+      "answerIsCombined": false,
+      "transcript": "data/exams/51219/transcript.pdf",
+      "answerKey": "data/exams/answers/51219.json"
+    },
+    {
+      "id": "51221",
+      "title": "Đề HSK 5 - H51221",
+      "audio": "audio/51221.mp3",
+      "audioSizeMB": 21.7,
+      "exam": "data/exams/51221/exam.pdf",
+      "answer": "data/exams/51221/answer.pdf",
+      "answerIsCombined": false,
+      "transcript": "data/exams/51221/transcript.pdf",
+      "answerKey": "data/exams/answers/51221.json"
+    },
+    {
+      "id": "51223",
+      "title": "Đề HSK 5 - H51223",
+      "audio": "audio/51223.mp3",
+      "audioSizeMB": 27.3,
+      "exam": "data/exams/51223/exam.pdf",
+      "answer": "data/exams/51223/exam.pdf",
+      "answerIsCombined": true,
+      "transcript": null
+    },
+    {
+      "id": "51224",
+      "title": "Đề HSK 5 - H51224",
+      "audio": "audio/51224.mp3",
+      "audioSizeMB": 27.2,
+      "exam": "data/exams/51224/exam.pdf",
+      "answer": "data/exams/51224/exam.pdf",
+      "answerIsCombined": true,
+      "transcript": null
+    },
+    {
+      "id": "51225",
+      "title": "Đề HSK 5 - H51225",
+      "audio": "audio/51225.mp3",
+      "audioSizeMB": 27,
+      "exam": "data/exams/51225/exam.pdf",
+      "answer": "data/exams/51225/exam.pdf",
+      "answerIsCombined": true,
+      "transcript": null
+    },
+    {
+      "id": "51327",
+      "title": "Đề HSK 5 - H51327",
+      "audio": "audio/51327.mp3",
+      "audioSizeMB": 41.1,
+      "exam": "data/exams/51327/exam.pdf",
+      "answer": "data/exams/51327/answer.pdf",
+      "answerIsCombined": false,
+      "transcript": "data/exams/51327/transcript.pdf",
+      "answerKey": "data/exams/answers/51327.json"
+    },
+    {
+      "id": "51333",
+      "title": "Đề HSK 5 - H51333",
+      "audio": "audio/51333.mp3",
+      "audioSizeMB": 41,
+      "exam": "data/exams/51333/exam.pdf",
+      "answer": "data/exams/51333/answer.pdf",
+      "answerIsCombined": false,
+      "transcript": null,
+      "answerKey": "data/exams/answers/51333.json"
+    },
+    {
+      "id": "51553B",
+      "title": "Đề HSK 5 - H51553B",
+      "audio": "audio/51553B.mp3",
+      "audioSizeMB": 7.5,
+      "exam": "data/exams/51553B/exam.pdf",
+      "answer": null,
+      "answerIsCombined": false,
+      "transcript": null,
+      "answerKey": "data/exams/answers/51553B.json"
+    },
+    {
+      "id": "51553C",
+      "title": "Đề HSK 5 - H51553C",
+      "audio": "audio/51553C.mp3",
+      "audioSizeMB": 7.3,
+      "exam": "data/exams/51553C/exam.pdf",
+      "answer": null,
+      "answerIsCombined": false,
+      "transcript": null,
+      "answerKey": "data/exams/answers/51553C.json"
+    },
+    {
+      "id": "51553D",
+      "title": "Đề HSK 5 - H51553D",
+      "audio": "audio/51553D.mp3",
+      "audioSizeMB": 7.3,
+      "exam": "data/exams/51553D/exam.pdf",
+      "answer": null,
+      "answerIsCombined": false,
+      "transcript": null,
+      "answerKey": "data/exams/answers/51553D.json"
+    }
+  ]
+}

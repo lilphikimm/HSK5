@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>HSK 5 — Học từ vựng tiếng Trung</title>
+  <meta name="theme-color" content="#0f6e5c" id="meta-theme-color">
+  <meta name="description" content="Học 1.298 từ vựng HSK 5 với Flashcard, Trắc nghiệm, Trò chơi và Tiến độ offline.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="HSK 5">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">五</span>
+        <div>
+          <h1 class="brand-title">HSK 5</h1>
+          <p class="brand-sub" id="dataset-meta">1.298 từ mới</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <nav class="tabs" role="tablist" aria-label="Chế độ học">
+          <button class="tab-btn is-active" type="button" role="tab" id="tab-flashcard" aria-selected="true" aria-controls="panel-flashcard" data-tab="flashcard">Flashcard</button>
+          <button class="tab-btn" type="button" role="tab" id="tab-quiz" aria-selected="false" aria-controls="panel-quiz" data-tab="quiz">Trắc nghiệm</button>
+          <button class="tab-btn" type="button" role="tab" id="tab-game" aria-selected="false" aria-controls="panel-game" data-tab="game">Trò chơi</button>
+          <button class="tab-btn" type="button" role="tab" id="tab-progress" aria-selected="false" aria-controls="panel-progress" data-tab="progress">Tiến độ</button>
+          <button class="tab-btn" type="button" role="tab" id="tab-exam" aria-selected="false" aria-controls="panel-exam" data-tab="exam">Thi thử HSK 5</button>
+        </nav>
+        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Chuyển chế độ Sáng/Tối" title="Chuyển chế độ Sáng/Tối">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- TAB 1: FLASHCARD -->
+    <section id="panel-flashcard" class="panel is-active" role="tabpanel" aria-labelledby="tab-flashcard">
+      <div class="controls">
+        <div class="scope-combo">
+          <div class="seg-group seg-compact" role="group" aria-label="Kiểu lọc Flashcard">
+            <button id="fc-mode-group" class="seg-btn is-active" type="button" data-fc-mode="group">Theo bài</button>
+            <button id="fc-mode-topic" class="seg-btn" type="button" data-fc-mode="topic">Theo chủ đề</button>
+          </div>
+          <label class="field">
+            <span class="sr-only">Chọn bài học hoặc chủ đề</span>
+            <select id="fc-scope" class="input"></select>
+          </label>
+        </div>
+        <div class="search-wrap">
+          <label class="sr-only" for="fc-search">Tìm kiếm từ vựng</label>
+          <input id="fc-search" class="input" type="search" placeholder="Tìm Hán tự, Pinyin, nghĩa tiếng Việt..." autocomplete="off">
+          <button id="fc-search-clear" class="icon-clear" type="button" aria-label="Xóa tìm kiếm" hidden>×</button>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <span id="fc-count" class="muted"></span>
+        <span id="fc-word-status" class="pill" hidden></span>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div id="fc-progress-bar" class="progress-fill"></div>
+      </div>
+
+      <div id="fc-stage" class="card-stage">
+        <div id="fc-card" class="flashcard" tabindex="0" role="button" aria-label="Thẻ từ vựng. Nhấn để lật." aria-pressed="false">
+          <div class="flashcard-inner">
+            <!-- Front -->
+            <div class="face face-front">
+              <div class="face-top">
+                <span id="fc-lesson-tag" class="meta-tag"></span>
+                <button id="fc-speak-front" class="speak-btn" type="button" aria-label="Phát âm tiếng Trung">
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                  <span>Phát âm</span>
+                </button>
+              </div>
+              <div class="word-wrap">
+                <p id="fc-emoji" class="word-emoji" hidden></p>
+                <p id="fc-hanzi" class="hanzi-xl"></p>
+                <p id="fc-trad" class="trad-note" hidden></p>
+              </div>
+              <p class="flip-hint">Nhấn thẻ<span class="kb-hint"> hoặc phím <kbd>Space</kbd></span> để xem nghĩa</p>
+            </div>
+
+            <!-- Back -->
+            <div class="face face-back">
+              <div class="face-top">
+                <span id="fc-pos" class="meta-tag"></span>
+                <button id="fc-speak-back" class="speak-btn" type="button" aria-label="Phát âm tiếng Trung">
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                  <span>Phát âm</span>
+                </button>
+              </div>
+              <div class="back-head">
+                <span id="fc-hanzi-sm" class="hanzi-sm"></span>
+                <span id="fc-pinyin" class="pinyin"></span>
+                <span id="fc-emoji-back" class="word-emoji-sm" hidden></span>
+              </div>
+              <p id="fc-vi" class="meaning-vi"></p>
+              <p id="fc-extra" class="meaning-extra" hidden></p>
+              <div class="back-footer">
+                <p id="fc-en" class="meaning-en" hidden></p>
+                <a id="fc-img-link" class="img-search-btn" href="#" target="_blank" rel="noopener noreferrer">
+                  <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                  <span>Xem ảnh minh họa</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="fc-empty" class="empty-state" hidden>
+        <p id="fc-empty-text"></p>
+        <button id="fc-empty-action" class="btn btn-ghost" type="button">Xem Bài 1</button>
+      </div>
+
+      <div id="fc-actions" class="action-bar">
+        <button id="fc-prev" class="btn btn-ghost" type="button" aria-label="Thẻ trước">← Trước</button>
+        <div class="rate-group">
+          <button id="fc-mark-review" class="btn btn-review" type="button">Chưa nhớ <kbd>1</kbd></button>
+          <button id="fc-mark-mastered" class="btn btn-mastered" type="button">Đã nhớ <kbd>2</kbd></button>
+        </div>
+        <button id="fc-next" class="btn btn-ghost" type="button" aria-label="Thẻ sau">Sau →</button>
+      </div>
+
+      <details class="word-list-wrap" id="fc-list-details">
+        <summary>Danh sách từ trong nhóm (<span id="fc-list-count">0</span>)</summary>
+        <ul id="fc-word-list" class="word-list"></ul>
+      </details>
+    </section>
+
+    <!-- TAB 2: QUIZ -->
+    <section id="panel-quiz" class="panel" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+      <div class="quiz-setup">
+        <div class="field">
+          <span class="field-label">Kiểu lọc</span>
+          <div class="seg-group seg-compact" role="group" aria-label="Kiểu lọc Trắc nghiệm">
+            <button id="qz-mode-group" class="seg-btn is-active" type="button" data-qz-mode="group">Theo bài</button>
+            <button id="qz-mode-topic" class="seg-btn" type="button" data-qz-mode="topic">Theo chủ đề</button>
+          </div>
+        </div>
+        <label class="field">
+          <span class="field-label">Nguồn từ</span>
+          <select id="qz-scope" class="input"></select>
+        </label>
+        <label class="field field-sm">
+          <span class="field-label">Số câu</span>
+          <select id="qz-size" class="input">
+            <option value="10" selected>10 câu</option>
+            <option value="20">20 câu</option>
+            <option value="30">30 câu</option>
+          </select>
+        </label>
+        <label class="toggle">
+          <input id="qz-show-pinyin" type="checkbox">
+          <span>Hiện Pinyin</span>
+        </label>
+        <button id="qz-start" class="btn btn-primary" type="button">Bắt đầu lượt mới</button>
+      </div>
+
+      <div id="qz-body" class="surface quiz-card" hidden>
+        <div class="face-top">
+          <span id="qz-progress" class="muted"></span>
+          <span id="qz-score" class="pill pill-neutral"></span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="qz-progress-bar" class="progress-fill"></div>
+        </div>
+
+        <div class="quiz-prompt">
+          <p id="qz-hanzi" class="hanzi-xl"></p>
+          <p id="qz-pinyin" class="pinyin" hidden></p>
+          <button id="qz-speak" class="speak-btn" type="button" aria-label="Phát âm tiếng Trung">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <span>Phát âm</span>
+          </button>
+        </div>
+
+        <div id="qz-options" class="options-grid"></div>
+
+        <div id="qz-feedback" class="quiz-feedback" hidden>
+          <p id="qz-feedback-title" class="feedback-title"></p>
+          <p id="qz-feedback-detail" class="feedback-detail"></p>
+          <div class="feedback-actions">
+            <span id="qz-auto-tag" class="muted-sm"></span>
+            <button id="qz-next" class="btn btn-primary" type="button">Câu tiếp theo →</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="qz-summary" class="surface summary-card" hidden>
+        <p class="summary-kicker">Hoàn thành lượt trắc nghiệm</p>
+        <p id="qz-summary-score" class="summary-score"></p>
+        <p id="qz-summary-pct" class="muted"></p>
+        <div id="qz-missed-wrap" class="missed-wrap" hidden>
+          <h3>Từ trả lời sai</h3>
+          <ul id="qz-missed-list" class="word-list"></ul>
+        </div>
+        <div class="summary-actions">
+          <button id="qz-retry-missed" class="btn btn-review" type="button" hidden>Ôn lại câu sai</button>
+          <button id="qz-restart" class="btn btn-primary" type="button">Làm lượt mới</button>
+        </div>
+      </div>
+
+      <div id="qz-empty" class="empty-state" hidden>
+        <p id="qz-empty-text"></p>
+      </div>
+    </section>
+
+    <!-- TAB 3: GAME (FALLING WORDS) -->
+    <section id="panel-game" class="panel" role="tabpanel" aria-labelledby="tab-game" hidden>
+      <div id="gm-setup" class="surface game-setup">
+        <div class="game-setup-head">
+          <h2>Từ vựng rơi (Falling Words)</h2>
+          <p class="muted-sm">Tiêu diệt từ trước khi chạm vạch đỏ. Bạn có 3 trái tim.</p>
+        </div>
+        <div class="game-controls-grid">
+          <div class="field">
+            <span class="field-label">Nguồn từ</span>
+            <div class="scope-stack">
+              <div class="seg-group seg-compact" role="group" aria-label="Kiểu lọc Trò chơi">
+                <button id="gm-filter-group" class="seg-btn is-active" type="button" data-gm-filter="group">Theo bài</button>
+                <button id="gm-filter-topic" class="seg-btn" type="button" data-gm-filter="topic">Theo chủ đề</button>
+              </div>
+              <select id="gm-scope" class="input" aria-label="Chọn bài hoặc chủ đề"></select>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">Chế độ chơi</span>
+            <div class="seg-group" role="group" aria-label="Chế độ chơi">
+              <button id="gm-mode-type" class="seg-btn is-active" type="button" data-mode="type">Gõ phím</button>
+              <button id="gm-mode-mic" class="seg-btn" type="button" data-mode="mic">Phát âm (Mic)</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">Tốc độ rơi</span>
+            <div class="seg-group" role="group" aria-label="Tốc độ rơi">
+              <button class="seg-btn is-active" type="button" data-speed="1">1x</button>
+              <button class="seg-btn" type="button" data-speed="1.5">1.5x</button>
+              <button class="seg-btn" type="button" data-speed="2">2x</button>
+            </div>
+          </div>
+        </div>
+        <div class="game-setup-foot">
+          <label class="toggle">
+            <input id="gm-show-hint" type="checkbox" checked>
+            <span>Hiện gợi ý (Pinyin &amp; nghĩa)</span>
+          </label>
+          <button id="gm-start" class="btn btn-primary" type="button">Bắt đầu chơi</button>
+        </div>
+        <p id="gm-mic-note" class="toast" hidden></p>
+      </div>
+
+      <div id="gm-play" class="surface game-play" hidden>
+        <div class="game-hud">
+          <div class="hud-left">
+            <span id="gm-hearts" class="hearts" aria-label="Số mạng còn lại">❤️❤️❤️</span>
+            <span id="gm-score-pill" class="pill pill-mastered">Điểm: 0</span>
+            <span id="gm-kills-pill" class="pill pill-neutral">Đã tiêu diệt: 0</span>
+          </div>
+          <div class="hud-right">
+            <label class="toggle toggle-sm">
+              <input id="gm-hint-live" type="checkbox" checked>
+              <span>Gợi ý</span>
+            </label>
+            <button id="gm-stop" class="btn btn-ghost btn-sm" type="button">Dừng</button>
+          </div>
+        </div>
+
+        <div id="gm-arena" class="game-arena">
+          <div id="gm-words-layer" class="words-layer"></div>
+          <div class="danger-line" aria-hidden="true"></div>
+        </div>
+
+        <div id="gm-type-bar" class="game-input-bar">
+          <label class="sr-only" for="gm-input">Gõ Pinyin hoặc Hán tự</label>
+          <input id="gm-input" class="input" type="text" placeholder="Gõ Pinyin (vd: anwei) hoặc Hán tự..." autocomplete="off" spellcheck="false">
+        </div>
+
+        <div id="gm-mic-bar" class="game-mic-bar" hidden>
+          <span id="gm-mic-status" class="pill pill-neutral">Đang lắng nghe (zh-CN)...</span>
+          <span id="gm-mic-heard" class="muted-sm">Hãy đọc to từ tiếng Trung đang rơi</span>
+        </div>
+      </div>
+
+      <div id="gm-over" class="surface summary-card" hidden>
+        <p class="summary-kicker">Kết thúc trò chơi</p>
+        <p id="gm-final-score" class="summary-score">0 điểm</p>
+        <p id="gm-final-kills" class="muted">Đã tiêu diệt 0 từ</p>
+        <div class="summary-actions">
+          <button id="gm-retry" class="btn btn-primary" type="button">Chơi lại</button>
+          <button id="gm-back-setup" class="btn btn-ghost" type="button">Đổi chế độ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: THI THỬ HSK 5 -->
+    <section id="panel-exam" class="panel" role="tabpanel" aria-labelledby="tab-exam" hidden></section>
+
+    <!-- TAB 4: PROGRESS -->
+    <section id="panel-progress" class="panel" role="tabpanel" aria-labelledby="tab-progress" hidden>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Đã thuộc</span>
+          <strong id="pg-mastered" class="stat-value is-mastered">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Cần ôn lại</span>
+          <strong id="pg-review" class="stat-value is-review">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Chưa học</span>
+          <strong id="pg-unseen" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Tiến độ</span>
+          <strong id="pg-percent" class="stat-value">0%</strong>
+        </div>
+      </div>
+
+      <div class="surface pg-bar-card">
+        <div class="pg-bar-head">
+          <span>Tổng quan 1.298 từ HSK 5</span>
+          <span id="pg-legend" class="muted-sm"></span>
+        </div>
+        <div class="progress-track progress-lg" aria-hidden="true">
+          <div id="pg-bar-mastered" class="progress-fill is-mastered"></div>
+          <div id="pg-bar-review" class="progress-fill is-review"></div>
+        </div>
+      </div>
+
+      <div class="surface">
+        <div class="section-head">
+          <h2>Tiến độ theo chủ đề (16 chủ đề)</h2>
+          <button id="pg-open-review" class="btn btn-ghost btn-sm" type="button" hidden>Ôn từ chưa nhớ</button>
+        </div>
+        <div id="pg-topics" class="topics-grid"></div>
+      </div>
+
+      <div class="surface">
+        <div class="section-head">
+          <h2>Tiến độ theo bài (25 từ/bài)</h2>
+        </div>
+        <div id="pg-groups" class="groups-grid"></div>
+      </div>
+
+      <div class="reset-row">
+        <button id="pg-reset" class="btn btn-danger-ghost" type="button">Đặt lại tiến độ</button>
+        <div id="pg-reset-confirm" class="reset-confirm" hidden>
+          <span>Xóa toàn bộ tiến độ lưu trên trình duyệt?</span>
+          <button id="pg-reset-yes" class="btn btn-danger" type="button">Xác nhận xóa</button>
+          <button id="pg-reset-no" class="btn btn-ghost btn-sm" type="button">Hủy</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      Dữ liệu:
+      <a href="https://github.com/drkameleon/complete-hsk-vocabulary" target="_blank" rel="noreferrer">complete-hsk-vocabulary</a> (MIT)
+      &amp;
+      <a href="https://github.com/ph0ngp/CVDICT" target="_blank" rel="noreferrer">CVDICT</a> (CC BY-SA 4.0).
+      Tiến độ lưu cục bộ trên trình duyệt (LocalStorage). Phát âm qua Web Speech API.
+    </p>
+  </footer>
+
+  <script src="data/hsk5-vi.js"></script>
+  <script src="app.js"></script>
+  <script src="exam.js"></script>
+</body>
+</html>
