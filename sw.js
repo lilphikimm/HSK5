@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hsk5-pwa-v5';
+const CACHE_NAME = 'hsk5-pwa-v6';
 
 const ASSETS = [
   './',
