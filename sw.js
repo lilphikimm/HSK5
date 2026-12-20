@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hsk5-pwa-v6';
+﻿const CACHE_NAME = 'hsk5-pwa-v7';
 
 const ASSETS = [
   './',
@@ -36,7 +36,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  // Không cache file nặng: audio, đề thi PDF, raw-exams (tránh đầy bộ nhớ điện thoại)
+  // KhÃ´ng cache file náº·ng: audio, Ä‘á» thi PDF, raw-exams (trÃ¡nh Ä‘áº§y bá»™ nhá»› Ä‘iá»‡n thoáº¡i)
   if (/\/(audio|raw-exams)\//.test(url.pathname) || /\/data\/exams\//.test(url.pathname)) return;
 
   event.respondWith(

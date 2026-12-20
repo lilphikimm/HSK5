@@ -140,7 +140,7 @@
 
   function startExam(ex, mode) {
     cleanupRun();
-    run = { ex, mode, answers: {}, writing: '', left: EXAM_SECONDS, start: Date.now(), submitted: false, listened: false };
+    run = { ex, mode, answers: {}, writing: {}, left: EXAM_SECONDS, start: Date.now(), submitted: false, listened: false };
     root.replaceChildren();
 
     const bar = el('div', 'ex-bar');
@@ -291,6 +291,7 @@
       again.addEventListener('click', renderPicker);
       row.appendChild(again);
       post.appendChild(row);
+      post.appendChild(buildWritingAI(run.writing));
       b.appendChild(el('span', ex.answerKey ? 'ex-tag ex-tag-auto' : 'ex-tag ex-tag-free', ex.answerKey ? 'Chấm tự động' : (ex.answer ? 'Tự đối chiếu PDF' : 'Không có đáp án')));
       if (ex.answerIsCombined) show(ex.exam);
     }
@@ -344,7 +345,7 @@
       t.appendChild(tr);
     });
     post.appendChild(t);
-    post.appendChild(el('p', 'ex-note', 'Phần Viết (91–100) không chấm tự động — hãy đối chiếu với file đáp án.'));
+    post.appendChild(el('p', 'ex-note', 'Phần Viết (91–100) không chấm tự động bằng đáp án — hãy đối chiếu file đáp án hoặc dùng AI chấm bên dưới.'));
     return sc;
   }
 
@@ -419,13 +420,130 @@
       wrap.appendChild(grid);
     }
     wrap.appendChild(el('h3', 'ex-sec', 'Viết (91–100)'));
-    const ta = document.createElement('textarea');
-    ta.className = 'ex-writing';
-    ta.rows = 6;
-    ta.placeholder = 'Ghi nháp bài viết 91–100 tại đây (không chấm tự động).';
-    ta.addEventListener('input', () => { run.writing = ta.value; });
-    wrap.appendChild(ta);
+    for (let q = 91; q <= 100; q++) {
+      const lb = el('label', 'ex-wl', q <= 98 ? `${q}. Sắp xếp thành câu hoàn chỉnh` : q === 99 ? '99. Viết đoạn văn ~80 chữ (theo từ cho sẵn)' : '100. Viết đoạn văn ~80 chữ (theo tranh)');
+      const f = document.createElement(q <= 98 ? 'input' : 'textarea');
+      if (q <= 98) f.type = 'text'; else f.rows = 5;
+      f.className = 'ex-writing';
+      f.lang = 'zh-CN';
+      f.addEventListener('input', () => { run.writing[q] = f.value; });
+      lb.appendChild(f);
+      wrap.appendChild(lb);
+    }
     return wrap;
+  }
+
+  // ---------- Chấm bài Viết bằng Gemini (BYOK) ----------
+  const KEY_STORE = 'hsk5_gemini_key';
+  const getKey = () => { try { return localStorage.getItem(KEY_STORE) || ''; } catch (_) { return ''; } };
+
+  function openKeyModal(onSaved) {
+    const ov = el('div', 'ex-modal');
+    const box = el('div', 'ex-modal-box');
+    box.setAttribute('role', 'dialog');
+    box.appendChild(el('h3', null, 'Cài đặt AI chấm bài (Gemini API Key)'));
+    box.appendChild(el('p', 'ex-note', 'Key được lưu cục bộ trên trình duyệt của bạn (localStorage), không gửi đi đâu ngoài Google AI.'));
+    const input = document.createElement('input');
+    input.type = 'password'; input.autocomplete = 'off'; input.placeholder = 'Dán Gemini API Key'; input.className = 'ex-writing';
+    input.value = getKey();
+    box.appendChild(input);
+    const a = el('a', 'ex-note', 'Lấy key miễn phí tại Google AI Studio ↗');
+    a.href = 'https://aistudio.google.com/app/apikey'; a.target = '_blank'; a.rel = 'noopener';
+    box.appendChild(a);
+    const row = el('div', 'ex-row');
+    const save = el('button', 'btn btn-primary', 'Lưu Key'); save.type = 'button';
+    const del = el('button', 'btn', 'Xóa Key'); del.type = 'button';
+    const close = el('button', 'btn', 'Đóng'); close.type = 'button';
+    row.append(save, del, close);
+    box.appendChild(row);
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+    input.focus();
+    const done = () => ov.remove();
+    save.addEventListener('click', () => {
+      const v = input.value.trim();
+      if (!v) return;
+      try { localStorage.setItem(KEY_STORE, v); } catch (_) {}
+      done();
+      if (onSaved) onSaved();
+    });
+    del.addEventListener('click', () => { try { localStorage.removeItem(KEY_STORE); } catch (_) {} input.value = ''; });
+    close.addEventListener('click', done);
+    ov.addEventListener('click', (e) => { if (e.target === ov) done(); });
+  }
+
+  // Hiển thị văn bản: xuống dòng + **in đậm**, dựng bằng DOM (không innerHTML)
+  function renderRich(target, text) {
+    target.replaceChildren();
+    for (const line of String(text).split('\n')) {
+      const p = el('p', 'ex-ai-line');
+      line.replace(/^#+\s*/, '').split(/(\*\*[^*]+\*\*)/g).forEach((part) => {
+        if (/^\*\*[^*]+\*\*$/.test(part)) p.appendChild(el('strong', null, part.slice(2, -2)));
+        else if (part) p.appendChild(document.createTextNode(part));
+      });
+      target.appendChild(p);
+    }
+  }
+
+  function buildWritingAI(writing) {
+    const box = el('div', 'ex-ai');
+    const head = el('div', 'ex-row');
+    const go = el('button', 'btn btn-primary', 'Chấm bài viết bằng AI (Gemini)'); go.type = 'button';
+    const cfg = el('button', 'btn', '⚙ Cài đặt AI chấm bài (Gemini API Key)'); cfg.type = 'button';
+    head.append(go, cfg);
+    const out = el('div', 'ex-ai-out');
+    box.append(head, out);
+    cfg.addEventListener('click', () => openKeyModal());
+
+    const run1 = async () => {
+      const key = getKey();
+      if (!key) { openKeyModal(run1); return; }
+      const w = (n) => (writing[n] || '').trim() || '(bỏ trống)';
+      let body = '';
+      for (let q = 91; q <= 98; q++) body += `Câu ${q}: ${w(q)}\n`;
+      body += `Câu 99 (đoạn văn): ${w(99)}\nCâu 100 (đoạn văn): ${w(100)}\n`;
+      if (![...Array(10)].some((_, i) => (writing[91 + i] || '').trim())) {
+        out.textContent = 'Bạn chưa nhập bài viết nào ở câu 91–100 nên không có gì để chấm.';
+        return;
+      }
+      const prompt = 'Bạn là giáo viên HSK 5 giàu kinh nghiệm. Dưới đây là bài làm phần Viết (câu 91–100) của học viên người Việt. ' +
+        'Câu 91–98 là sắp xếp từ thành câu hoàn chỉnh (đề gốc không có, hãy đánh giá câu có đúng ngữ pháp và tự nhiên không). Câu 99–100 là viết đoạn văn khoảng 80 chữ.\n' +
+        'Trả lời bằng TIẾNG VIỆT, dùng **in đậm** cho tiêu đề, theo cấu trúc:\n' +
+        '1) **Điểm ước lượng phần Viết (thang 100)** kèm 1 dòng lý do.\n' +
+        '2) **Câu 91–98**: mỗi câu 1 dòng: đúng/sai, sửa lỗi ngữ pháp nếu có (kèm câu đã sửa).\n' +
+        '3) **Câu 99** và **Câu 100**: nhận xét chi tiết về nội dung, từ vựng, ngữ pháp, độ dài (~80 chữ, đếm số chữ), chỉ ra lỗi sai cụ thể, rồi viết lại một phiên bản chuẩn, tự nhiên hơn.\n' +
+        'Nếu câu nào bỏ trống thì ghi rõ là chưa làm và không cho điểm câu đó.\n\nBÀI LÀM:\n' + body;
+      go.disabled = true;
+      out.textContent = 'AI đang chấm bài viết...';
+      try {
+        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+        });
+        if (!res.ok) {
+          if ([400, 401, 403].includes(res.status)) throw new Error('KEY');
+          if (res.status === 429) throw new Error('QUOTA');
+          throw new Error('HTTP ' + res.status);
+        }
+        const data = await res.json();
+        const text = data.candidates && data.candidates[0] && data.candidates[0].content &&
+          data.candidates[0].content.parts.map((p) => p.text || '').join('');
+        if (!text) throw new Error('EMPTY');
+        renderRich(out, text);
+      } catch (e) {
+        const m = String(e.message);
+        out.textContent = m === 'KEY' ? 'API Key không hợp lệ hoặc bị giới hạn, vui lòng kiểm tra lại.'
+          : m === 'QUOTA' ? 'Đã hết hạn mức sử dụng của API Key (quá nhiều yêu cầu), hãy thử lại sau.'
+          : m === 'EMPTY' ? 'AI không trả về nội dung (có thể bị bộ lọc an toàn chặn), hãy thử lại.'
+          : e instanceof TypeError ? 'Lỗi mạng, không kết nối được tới Google AI. Hãy kiểm tra Internet rồi thử lại.'
+          : 'Không chấm được bài (' + m + '). Vui lòng thử lại sau.';
+      } finally {
+        go.disabled = false;
+      }
+    };
+    go.addEventListener('click', run1);
+    return box;
   }
 
   // Tải lazy khi mở tab
