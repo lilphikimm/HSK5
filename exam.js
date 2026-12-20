@@ -277,7 +277,6 @@
         b.addEventListener('click', () => show(url));
         row.appendChild(b);
       };
-      b.appendChild(el('span', ex.answerKey ? 'ex-tag ex-tag-auto' : 'ex-tag ex-tag-free', ex.answerKey ? 'Chấm tự động' : (ex.answer ? 'Tự đối chiếu PDF' : 'Không có đáp án')));
       if (ex.answerIsCombined) mk('Xem đề + đáp án (PDF)', ex.exam);
       else {
         mk('Xem đề', ex.exam);
@@ -292,7 +291,6 @@
       row.appendChild(again);
       post.appendChild(row);
       post.appendChild(buildWritingAI(run.writing));
-      b.appendChild(el('span', ex.answerKey ? 'ex-tag ex-tag-auto' : 'ex-tag ex-tag-free', ex.answerKey ? 'Chấm tự động' : (ex.answer ? 'Tự đối chiếu PDF' : 'Không có đáp án')));
       if (ex.answerIsCombined) show(ex.exam);
     }
   }
