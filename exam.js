@@ -431,44 +431,8 @@
     return wrap;
   }
 
-  // ---------- Chấm bài Viết bằng Gemini (BYOK) ----------
-  const KEY_STORE = 'hsk5_gemini_key';
-  const getKey = () => { try { return localStorage.getItem(KEY_STORE) || ''; } catch (_) { return ''; } };
-
-  function openKeyModal(onSaved) {
-    const ov = el('div', 'ex-modal');
-    const box = el('div', 'ex-modal-box');
-    box.setAttribute('role', 'dialog');
-    box.appendChild(el('h3', null, 'Cài đặt AI chấm bài (Gemini API Key)'));
-    box.appendChild(el('p', 'ex-note', 'Key được lưu cục bộ trên trình duyệt của bạn (localStorage), không gửi đi đâu ngoài Google AI.'));
-    const input = document.createElement('input');
-    input.type = 'password'; input.autocomplete = 'off'; input.placeholder = 'Dán Gemini API Key'; input.className = 'ex-writing';
-    input.value = getKey();
-    box.appendChild(input);
-    const a = el('a', 'ex-note', 'Lấy key miễn phí tại Google AI Studio ↗');
-    a.href = 'https://aistudio.google.com/app/apikey'; a.target = '_blank'; a.rel = 'noopener';
-    box.appendChild(a);
-    const row = el('div', 'ex-row');
-    const save = el('button', 'btn btn-primary', 'Lưu Key'); save.type = 'button';
-    const del = el('button', 'btn', 'Xóa Key'); del.type = 'button';
-    const close = el('button', 'btn', 'Đóng'); close.type = 'button';
-    row.append(save, del, close);
-    box.appendChild(row);
-    ov.appendChild(box);
-    document.body.appendChild(ov);
-    input.focus();
-    const done = () => ov.remove();
-    save.addEventListener('click', () => {
-      const v = input.value.trim();
-      if (!v) return;
-      try { localStorage.setItem(KEY_STORE, v); } catch (_) {}
-      done();
-      if (onSaved) onSaved();
-    });
-    del.addEventListener('click', () => { try { localStorage.removeItem(KEY_STORE); } catch (_) {} input.value = ''; });
-    close.addEventListener('click', done);
-    ov.addEventListener('click', (e) => { if (e.target === ov) done(); });
-  }
+  // ---------- Chấm bài Viết bằng AI (Cloudflare Worker) ----------
+  const AI_GRADER_URL = 'https://hsk5-ai-grader.farleyevans0505.workers.dev';
 
   // Hiển thị văn bản: xuống dòng + **in đậm**, dựng bằng DOM (không innerHTML)
   function renderRich(target, text) {
@@ -486,61 +450,49 @@
   function buildWritingAI(writing) {
     const box = el('div', 'ex-ai');
     const head = el('div', 'ex-row');
-    const go = el('button', 'btn btn-primary', 'Chấm bài viết bằng AI (Gemini)'); go.type = 'button';
-    const cfg = el('button', 'btn', '⚙ Cài đặt AI chấm bài (Gemini API Key)'); cfg.type = 'button';
-    head.append(go, cfg);
+    const go = el('button', 'btn btn-primary', 'Chấm bài viết bằng AI');
+    go.type = 'button';
+    head.appendChild(go);
     const out = el('div', 'ex-ai-out');
     box.append(head, out);
-    cfg.addEventListener('click', () => openKeyModal());
 
-    const run1 = async () => {
-      const key = getKey();
-      if (!key) { openKeyModal(run1); return; }
-      const w = (n) => (writing[n] || '').trim() || '(bỏ trống)';
-      let body = '';
-      for (let q = 91; q <= 98; q++) body += `Câu ${q}: ${w(q)}\n`;
-      body += `Câu 99 (đoạn văn): ${w(99)}\nCâu 100 (đoạn văn): ${w(100)}\n`;
-      if (![...Array(10)].some((_, i) => (writing[91 + i] || '').trim())) {
-        out.textContent = 'Bạn chưa nhập bài viết nào ở câu 91–100 nên không có gì để chấm.';
+    go.addEventListener('click', async () => {
+      const hasContent = [...Array(10)].some((_, i) => (writing[91 + i] || '').trim());
+      if (!hasContent) {
+        out.textContent = 'Bạn chưa nhập bài viết nào ở phần 91-100.';
         return;
       }
-      const prompt = 'Bạn là giáo viên HSK 5 giàu kinh nghiệm. Dưới đây là bài làm phần Viết (câu 91–100) của học viên người Việt. ' +
-        'Câu 91–98 là sắp xếp từ thành câu hoàn chỉnh (đề gốc không có, hãy đánh giá câu có đúng ngữ pháp và tự nhiên không). Câu 99–100 là viết đoạn văn khoảng 80 chữ.\n' +
-        'Trả lời bằng TIẾNG VIỆT, dùng **in đậm** cho tiêu đề, theo cấu trúc:\n' +
-        '1) **Điểm ước lượng phần Viết (thang 100)** kèm 1 dòng lý do.\n' +
-        '2) **Câu 91–98**: mỗi câu 1 dòng: đúng/sai, sửa lỗi ngữ pháp nếu có (kèm câu đã sửa).\n' +
-        '3) **Câu 99** và **Câu 100**: nhận xét chi tiết về nội dung, từ vựng, ngữ pháp, độ dài (~80 chữ, đếm số chữ), chỉ ra lỗi sai cụ thể, rồi viết lại một phiên bản chuẩn, tự nhiên hơn.\n' +
-        'Nếu câu nào bỏ trống thì ghi rõ là chưa làm và không cho điểm câu đó.\n\nBÀI LÀM:\n' + body;
+      const w = (n) => (writing[n] || '').trim() || '(bỏ trống)';
+      let answersText = 'Phần 1 — Sắp xếp câu (91–98):\n';
+      for (let q = 91; q <= 98; q++) answersText += `Câu ${q}: ${w(q)}\n`;
+      answersText += `\nPhần 2 — Viết đoạn văn (~80 chữ):\nCâu 99: ${w(99)}\nCâu 100: ${w(100)}`;
+
       go.disabled = true;
       out.textContent = 'AI đang chấm bài viết...';
       try {
-        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
+        const res = await fetch(AI_GRADER_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ answers: answersText }),
         });
-        if (!res.ok) {
-          if ([400, 401, 403].includes(res.status)) throw new Error('KEY');
-          if (res.status === 429) throw new Error('QUOTA');
-          throw new Error('HTTP ' + res.status);
+        let data = null;
+        try { data = await res.json(); } catch (_) {}
+        if (!res.ok || (data && data.error)) {
+          const detail = data && data.error ? String(data.error) : `Mã lỗi ${res.status}`;
+          out.textContent = `Không thể chấm bài viết (${detail}). Vui lòng thử lại sau.`;
+          return;
         }
-        const data = await res.json();
-        const text = data.candidates && data.candidates[0] && data.candidates[0].content &&
-          data.candidates[0].content.parts.map((p) => p.text || '').join('');
-        if (!text) throw new Error('EMPTY');
-        renderRich(out, text);
-      } catch (e) {
-        const m = String(e.message);
-        out.textContent = m === 'KEY' ? 'API Key không hợp lệ hoặc bị giới hạn, vui lòng kiểm tra lại.'
-          : m === 'QUOTA' ? 'Đã hết hạn mức sử dụng của API Key (quá nhiều yêu cầu), hãy thử lại sau.'
-          : m === 'EMPTY' ? 'AI không trả về nội dung (có thể bị bộ lọc an toàn chặn), hãy thử lại.'
-          : e instanceof TypeError ? 'Lỗi mạng, không kết nối được tới Google AI. Hãy kiểm tra Internet rồi thử lại.'
-          : 'Không chấm được bài (' + m + '). Vui lòng thử lại sau.';
+        if (!data || !data.result) {
+          out.textContent = 'AI không trả về kết quả chấm bài. Vui lòng thử lại sau.';
+          return;
+        }
+        renderRich(out, data.result);
+      } catch (_) {
+        out.textContent = 'Lỗi kết nối mạng, không gửi được bài tới máy chủ AI. Vui lòng kiểm tra Internet rồi thử lại.';
       } finally {
         go.disabled = false;
       }
-    };
-    go.addEventListener('click', run1);
+    });
     return box;
   }
 

@@ -1546,6 +1546,3 @@ kbd {
 .ex-ai-out { background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; }
 .ex-ai-out:empty { display: none; }
 .ex-ai-line { margin: 0 0 6px; white-space: pre-wrap; word-break: break-word; }
-.ex-modal { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
-.ex-modal-box { background: var(--surface); color: var(--ink); border-radius: var(--radius-sm); padding: 16px; width: min(440px, 100%); display: grid; gap: 10px; }
-.ex-modal-box h3 { margin: 0; }
