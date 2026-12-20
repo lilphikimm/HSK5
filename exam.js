@@ -208,15 +208,15 @@
     // Bố cục: PDF + phiếu
     const layout = el('div', 'ex-layout');
     const left = el('div', 'ex-pdfbox');
-    const frame = document.createElement('iframe');
-    frame.className = 'ex-pdf';
-    frame.title = 'Đề thi';
+    const frame = el('div', 'ex-pdf');
+    frame.id = 'pdf-viewer-container';
+    frame.setAttribute('aria-label', 'Đề thi');
     const fallback = el('div', 'ex-pdf-lock');
     if (ex.answerIsCombined) {
       fallback.textContent = 'PDF của đề này gồm cả đáp án nên đang bị khóa. Sẽ mở sau khi nộp bài.';
       left.appendChild(fallback);
     } else {
-      frame.src = ex.exam;
+      renderPdf(frame, ex.exam);
       left.appendChild(frame);
       const nt = el('a', 'ex-note', 'Mở đề ở tab mới ↗');
       nt.href = ex.exam; nt.target = '_blank'; nt.rel = 'noopener';
@@ -267,8 +267,9 @@
       const row = el('div', 'ex-row');
       const show = (url) => {
         if (ex.answerIsCombined && frame.parentNode !== left) { fallback.replaceWith(frame); }
-        frame.src = url;
-        frame.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        renderPdf(frame, url);
+        frame.scrollTop = 0;
+        if (!root.ownerDocument.defaultView.matchMedia('(max-width: 768px)').matches) frame.scrollIntoView({ behavior: 'smooth', block: 'center' });
       };
       const mk = (label, url) => {
         const b = el('button', 'btn', label);
@@ -345,6 +346,52 @@
     post.appendChild(t);
     post.appendChild(el('p', 'ex-note', 'Phần Viết (91–100) không chấm tự động — hãy đối chiếu với file đáp án.'));
     return sc;
+  }
+
+  // Vẽ toàn bộ trang PDF thành các canvas xếp dọc bằng PDF.js (iframe trên mobile chỉ hiện trang 1)
+  let pdfToken = 0;
+  async function renderPdf(container, url) {
+    const token = ++pdfToken;
+    container.replaceChildren(el('p', 'ex-note ex-pdf-loading', 'Đang tải đề thi...'));
+    const lib = window.pdfjsLib;
+    if (!lib) {
+      container.replaceChildren(el('p', 'ex-note ex-err', 'Không tải được PDF.js (cần mạng để tải thư viện).'));
+      const a = el('a', 'ex-note', 'Mở PDF ở tab mới ↗');
+      a.href = url; a.target = '_blank'; a.rel = 'noopener';
+      container.appendChild(a);
+      return;
+    }
+    lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    try {
+      const doc = await lib.getDocument(url).promise;
+      if (token !== pdfToken) return;
+      container.replaceChildren();
+      const width = Math.max(container.clientWidth - 4, 280);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const canvases = [];
+      for (let p = 1; p <= doc.numPages; p++) {
+        const c = document.createElement('canvas');
+        c.className = 'ex-pdf-page';
+        container.appendChild(c);
+        canvases.push(c);
+      }
+      for (let p = 1; p <= doc.numPages; p++) {
+        if (token !== pdfToken) return;
+        const page = await doc.getPage(p);
+        const base = page.getViewport({ scale: 1 });
+        const vp = page.getViewport({ scale: (width / base.width) * dpr });
+        const c = canvases[p - 1];
+        c.width = Math.floor(vp.width);
+        c.height = Math.floor(vp.height);
+        await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+      }
+    } catch (_) {
+      if (token !== pdfToken) return;
+      container.replaceChildren(el('p', 'ex-note ex-err', 'Không hiển thị được PDF.'));
+      const a = el('a', 'ex-note', 'Mở PDF ở tab mới ↗');
+      a.href = url; a.target = '_blank'; a.rel = 'noopener';
+      container.appendChild(a);
+    }
   }
 
   function buildSheet(progressEl) {

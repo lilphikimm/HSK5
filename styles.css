@@ -1524,3 +1524,17 @@ kbd {
 .ex-tag { display: inline-block; width: fit-content; font-size: 12px; padding: 1px 8px; border-radius: 999px; }
 .ex-tag-auto { background: var(--accent-soft); color: var(--accent); }
 .ex-tag-free { background: var(--surface-subtle); color: var(--muted); }
+
+/* ---- PDF.js viewer ---- */
+.ex-pdf { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 2px; box-sizing: border-box; }
+.ex-pdf-page { display: block; width: 100%; height: auto; margin: 0 auto 8px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+.ex-pdf-loading { padding: 16px; }
+
+/* Mobile: nửa trên xem đề, nửa dưới điền đáp án, hai khung cuộn riêng */
+@media (max-width: 768px) {
+  .ex-layout { display: grid; grid-template-columns: 1fr; grid-template-rows: 55fr 45fr; height: calc(100dvh - 200px); min-height: 440px; gap: 8px; }
+  .ex-pdfbox { min-height: 0; display: flex; flex-direction: column; gap: 4px; }
+  .ex-pdf { flex: 1; min-height: 0; height: auto; overscroll-behavior: contain; }
+  .ex-pdf-lock { overflow-y: auto; }
+  .ex-sheet { min-height: 0; max-height: none; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; border-top: 2px solid var(--border-strong); padding-top: 4px; }
+}
